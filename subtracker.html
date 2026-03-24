@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SubTracker v1.0</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+  :root {
+    --win-bg: #008080;
+    --win-gray: #c0c0c0;
+    --win-dark: #808080;
+    --win-darker: #404040;
+    --win-white: #ffffff;
+    --win-black: #000000;
+    --win-blue: #000080;
+    --win-title: #000080;
+    --win-title-end: #1084d0;
+    --win-red: #ff0000;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--win-bg);
+    font-family: 'MS Sans Serif', 'Segoe UI', Tahoma, sans-serif;
+    font-size: 11px;
+    min-height: 100vh;
+    overflow: hidden;
+    cursor: default;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(0,0,0,0.03) 1px, rgba(0,0,0,0.03) 2px),
+      repeating-linear-gradient(90deg, transparent, transparent 1px, rgba(0,0,0,0.03) 1px, rgba(0,0,0,0.03) 2px);
+  }
+
+  /* ===== RAISED / SUNKEN BORDERS ===== */
+  .raised {
+    border-top: 2px solid var(--win-white);
+    border-left: 2px solid var(--win-white);
+    border-right: 2px solid var(--win-darker);
+    border-bottom: 2px solid var(--win-darker);
+  }
+  .sunken {
+    border-top: 2px solid var(--win-darker);
+    border-left: 2px solid var(--win-darker);
+    border-right: 2px solid var(--win-white);
+    border-bottom: 2px solid var(--win-white);
+  }
+  .raised-inner {
+    border-top: 1px solid #dfdfdf;
+    border-left: 1px solid #dfdfdf;
+    border-right: 1px solid var(--win-dark);
+    border-bottom: 1px solid var(--win-dark);
+  }
+
+  /* ===== WINDOW ===== */
+  .window {
+    background: var(--win-gray);
+    position: absolute;
+  }
+
+  .title-bar {
+    background: linear-gradient(to right, var(--win-title), var(--win-title-end));
+    color: white;
+    padding: 3px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: bold;
+    font-size: 11px;
+    user-select: none;
+  }
+
+  .title-bar-text {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .title-icon { font-size: 14px; }
+
+  .title-bar-controls {
+    display: flex;
+    gap: 2px;
+  }
+
+  .win-btn {
+    width: 16px;
+    height: 14px;
+    background: var(--win-gray);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    cursor: pointer;
+    font-family: 'Marlett', 'Wingdings';
+  }
+  .win-btn:active {
+    border-top: 2px solid var(--win-darker);
+    border-left: 2px solid var(--win-darker);
+    border-right: 2px solid var(--win-white);
+    border-bottom: 2px solid var(--win-white);
+  }
+
+  /* ===== MENU BAR ===== */
+  .menu-bar {
+    background: var(--win-gray);
+    padding: 2px 4px;
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--win-dark);
+  }
+
+  .menu-item {
+    padding: 2px 6px;
+    cursor: default;
+    font-size: 11px;
+  }
+  .menu-item:hover {
+    background: var(--win-blue);
+    color: white;
+  }
+
+  /* ===== TOOLBAR ===== */
+  .toolbar {
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-bottom: 1px solid var(--win-dark);
+  }
+
+  .toolbar-btn {
+    padding: 3px 10px;
+    background: var(--win-gray);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .toolbar-btn:hover { background: #d4d4d4; }
+  .toolbar-btn:active {
+    border-top: 2px solid var(--win-darker) !important;
+    border-left: 2px solid var(--win-darker) !important;
+    border-right: 2px solid var(--win-white) !important;
+    border-bottom: 2px solid var(--win-white) !important;
+  }
+
+  .toolbar-sep {
+    width: 2px;
+    height: 24px;
+    border-left: 1px solid var(--win-dark);
+    border-right: 1px solid var(--win-white);
+    margin: 0 2px;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .window-content {
+    padding: 8px;
+    overflow-y: auto;
+  }
+
+  /* ===== STATS ROW ===== */
+  .stats-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .stat-box {
+    flex: 1;
+    background: var(--win-gray);
+    padding: 6px 10px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--win-darker);
+    margin-bottom: 2px;
+  }
+
+  .stat-value {
+    font-family: 'VT323', monospace;
+    font-size: 28px;
+    color: var(--win-blue);
+    line-height: 1;
+  }
+
+  .stat-unit {
+    font-size: 10px;
+    color: var(--win-darker);
+  }
+
+  /* ===== LIST VIEW ===== */
+  .list-header {
+    display: grid;
+    grid-template-columns: 24px 1fr 80px 80px 70px 60px;
+    background: var(--win-gray);
+    padding: 2px 4px;
+    gap: 4px;
+  }
+
+  .list-header-col {
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .list-header-col:hover { background: #b0b0b0; }
+
+  .list-container {
+    overflow-y: auto;
+    max-height: 220px;
+  }
+
+  .list-row {
+    display: grid;
+    grid-template-columns: 24px 1fr 80px 80px 70px 60px;
+    padding: 1px 4px;
+    gap: 4px;
+    cursor: default;
+    align-items: center;
+    font-size: 11px;
+  }
+  .list-row:hover { background: var(--win-blue); color: white; }
+  .list-row.selected { background: var(--win-blue); color: white; }
+
+  .list-row:hover .status-badge,
+  .list-row.selected .status-badge {
+    background: rgba(255,255,255,0.2);
+    color: white;
+  }
+
+  .list-col {
+    padding: 1px 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .list-icon { font-size: 14px; text-align: center; }
+
+  .status-badge {
+    display: inline-block;
+    padding: 0 4px;
+    font-size: 9px;
+    font-weight: bold;
+  }
+  .status-active { background: #004000; color: #00ff00; }
+  .status-soon { background: #804000; color: #ffff00; }
+  .status-trial { background: #000080; color: #00ffff; }
+
+  /* ===== STATUS BAR ===== */
+  .status-bar {
+    display: flex;
+    gap: 4px;
+    padding: 2px 4px;
+    margin-top: 4px;
+    font-size: 10px;
+  }
+
+  .status-panel {
+    flex: 1;
+    padding: 1px 4px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* ===== DIALOG ===== */
+  .dialog-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: transparent;
+    display: none;
+    z-index: 1000;
+  }
+
+  .dialog {
+    position: absolute;
+    background: var(--win-gray);
+    min-width: 340px;
+    z-index: 1001;
+  }
+
+  .dialog-content {
+    padding: 12px 16px;
+  }
+
+  .dialog-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  .dialog-label {
+    width: 80px;
+    font-size: 11px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .dialog-input {
+    flex: 1;
+    padding: 2px 4px;
+    font-size: 11px;
+    font-family: 'MS Sans Serif', Tahoma, sans-serif;
+    background: white;
+    border: none;
+    outline: none;
+  }
+
+  .dialog-select {
+    flex: 1;
+    padding: 2px;
+    font-size: 11px;
+    font-family: 'MS Sans Serif', Tahoma, sans-serif;
+    background: white;
+    border: none;
+    outline: none;
+  }
+
+  .dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 6px 16px 12px;
+  }
+
+  .dialog-btn {
+    padding: 4px 20px;
+    background: var(--win-gray);
+    font-size: 11px;
+    font-family: 'MS Sans Serif', Tahoma, sans-serif;
+    cursor: pointer;
+    min-width: 75px;
+  }
+  .dialog-btn:hover { background: #d0d0d0; }
+  .dialog-btn:active {
+    border-top: 2px solid var(--win-darker) !important;
+    border-left: 2px solid var(--win-darker) !important;
+    border-right: 2px solid var(--win-white) !important;
+    border-bottom: 2px solid var(--win-white) !important;
+  }
+
+  /* ===== TASKBAR ===== */
+  .taskbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    background: var(--win-gray);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px;
+    z-index: 500;
+  }
+
+  .start-btn {
+    padding: 2px 8px;
+    background: var(--win-gray);
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .start-btn:active {
+    border-top: 2px solid var(--win-darker) !important;
+    border-left: 2px solid var(--win-darker) !important;
+    border-right: 2px solid var(--win-white) !important;
+    border-bottom: 2px solid var(--win-white) !important;
+  }
+
+  .taskbar-sep {
+    width: 2px;
+    height: 20px;
+    border-left: 1px solid var(--win-dark);
+    border-right: 1px solid var(--win-white);
+  }
+
+  .taskbar-window {
+    padding: 2px 8px;
+    background: var(--win-gray);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 120px;
+  }
+
+  .taskbar-clock {
+    margin-left: auto;
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+
+  /* ===== CHART AREA ===== */
+  .chart-window {
+    position: absolute;
+  }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 8px;
+    height: 100px;
+    background: white;
+  }
+
+  .bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex: 1;
+  }
+
+  .bar {
+    width: 100%;
+    background: var(--win-blue);
+    min-height: 2px;
+    border-top: 2px solid var(--win-title-end);
+    border-left: 1px solid var(--win-title-end);
+  }
+
+  .bar-label {
+    font-size: 8px;
+    color: var(--win-darker);
+    text-align: center;
+  }
+
+  .bar-value {
+    font-size: 8px;
+    color: var(--win-blue);
+    font-weight: bold;
+  }
+
+  /* delete confirm dialog */
+  .confirm-dialog {
+    position: fixed;
+    z-index: 2000;
+    display: none;
+  }
+
+  .confirm-icon {
+    font-size: 32px;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .confirm-text {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .confirm-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px 12px;
+  }
+
+  /* scrollbar retro style */
+  ::-webkit-scrollbar { width: 16px; }
+  ::-webkit-scrollbar-track { background: var(--win-gray); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--win-gray);
+    border-top: 1px solid var(--win-white);
+    border-left: 1px solid var(--win-white);
+    border-right: 1px solid var(--win-dark);
+    border-bottom: 1px solid var(--win-dark);
+  }
+
+  .blink { animation: blink 1s step-start infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  select option { font-family: 'MS Sans Serif', Tahoma, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ===== MAIN WINDOW ===== -->
+<div class="window raised" id="mainWindow" style="width: 680px; top: 30px; left: 40px;">
+  <div class="title-bar" id="mainTitleBar">
+    <div class="title-bar-text">
+      <span class="title-icon">💾</span>
+      SubTracker v1.0 - サブスク管理
+    </div>
+    <div class="title-bar-controls">
+      <div class="win-btn raised" title="最小化">_</div>
+      <div class="win-btn raised" title="最大化">□</div>
+      <div class="win-btn raised" onclick="showConfirmExit()" title="閉じる" style="font-weight:bold;">✕</div>
+    </div>
+  </div>
+
+  <div class="menu-bar">
+    <span class="menu-item">ファイル(F)</span>
+    <span class="menu-item">編集(E)</span>
+    <span class="menu-item">表示(V)</span>
+    <span class="menu-item">ヘルプ(H)</span>
+  </div>
+
+  <div class="toolbar">
+    <button class="toolbar-btn raised" onclick="openAddDialog()">➕ 追加</button>
+    <button class="toolbar-btn raised" id="deleteBtn" onclick="deleteSelected()" disabled>🗑️ 削除</button>
+    <div class="toolbar-sep"></div>
+    <button class="toolbar-btn raised" onclick="toggleChart()">📊 グラフ</button>
+    <div class="toolbar-sep"></div>
+    <span style="font-size:11px; color: var(--win-darker);">並び替え:</span>
+    <select class="raised" style="font-size:11px; padding:2px; background:var(--win-gray);" onchange="sortBy(this.value)">
+      <option value="name">名前</option>
+      <option value="amount">金額</option>
+      <option value="date">更新日</option>
+    </select>
+  </div>
+
+  <div class="window-content">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-box sunken">
+        <div class="stat-label">📅 月額合計</div>
+        <div><span class="stat-value" id="monthlyTotal">0</span><span class="stat-unit"> 円</span></div>
+      </div>
+      <div class="stat-box sunken">
+        <div class="stat-label">📆 年額換算</div>
+        <div><span class="stat-value" id="yearlyTotal">0</span><span class="stat-unit"> 円</span></div>
+      </div>
+      <div class="stat-box sunken">
+        <div class="stat-label">📋 登録数</div>
+        <div><span class="stat-value" id="subCount">0</span><span class="stat-unit"> 件</span></div>
+      </div>
+      <div class="stat-box sunken">
+        <div class="stat-label">⚠️ 更新まもなく</div>
+        <div><span class="stat-value" id="soonCount">0</span><span class="stat-unit"> 件</span></div>
+      </div>
+    </div>
+
+    <!-- List Header -->
+    <div class="list-header raised-inner" style="background:#c0c0c0;">
+      <div class="list-header-col"></div>
+      <div class="list-header-col raised-inner" onclick="sortBy('name')">サービス名</div>
+      <div class="list-header-col raised-inner" onclick="sortBy('amount')">月額 (円)</div>
+      <div class="list-header-col raised-inner" onclick="sortBy('category')">カテゴリ</div>
+      <div class="list-header-col raised-inner" onclick="sortBy('date')">次回更新日</div>
+      <div class="list-header-col raised-inner">ステータス</div>
+    </div>
+
+    <!-- List -->
+    <div class="list-container sunken" id="subList">
+      <div style="padding:20px; text-align:center; color:var(--win-darker); font-size:11px;">
+        📂 サブスクリプションがありません<br>
+        <span style="font-size:10px;">「追加」ボタンを押して登録してください</span>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <div class="status-panel sunken" id="statusMsg">準備完了</div>
+      <div class="status-panel sunken" style="max-width:200px;" id="statusSel">0件選択</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHART WINDOW ===== -->
+<div class="window raised chart-window" id="chartWindow" style="width:260px; top:30px; left:740px; display:none;">
+  <div class="title-bar" id="chartTitleBar">
+    <div class="title-bar-text">
+      <span class="title-icon">📊</span>
+      カテゴリ別グラフ
+    </div>
+    <div class="title-bar-controls">
+      <div class="win-btn raised" onclick="toggleChart()">✕</div>
+    </div>
+  </div>
+  <div style="padding: 8px;">
+    <div class="sunken" style="padding:8px; background:white;">
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+    <div id="chartLegend" style="margin-top:8px; font-size:10px;"></div>
+  </div>
+</div>
+
+<!-- ===== ADD DIALOG ===== -->
+<div class="dialog-overlay" id="addDialogOverlay">
+  <div class="dialog raised" id="addDialog" style="top:120px; left:180px;">
+    <div class="title-bar">
+      <div class="title-bar-text">
+        <span class="title-icon">➕</span>
+        サブスクリプションを追加
+      </div>
+      <div class="title-bar-controls">
+        <div class="win-btn raised" onclick="closeAddDialog()">✕</div>
+      </div>
+    </div>
+    <div class="dialog-content">
+      <div class="dialog-row">
+        <div class="dialog-label">サービス名:</div>
+        <input class="dialog-input sunken" id="inputName" type="text" placeholder="例: Netflix" maxlength="30">
+      </div>
+      <div class="dialog-row">
+        <div class="dialog-label">月額 (円):</div>
+        <input class="dialog-input sunken" id="inputAmount" type="number" placeholder="例: 1490" min="0">
+      </div>
+      <div class="dialog-row">
+        <div class="dialog-label">カテゴリ:</div>
+        <select class="dialog-select sunken" id="inputCategory">
+          <option value="動画">🎬 動画</option>
+          <option value="音楽">🎵 音楽</option>
+          <option value="ゲーム">🎮 ゲーム</option>
+          <option value="仕事">💼 仕事</option>
+          <option value="ニュース">📰 ニュース</option>
+          <option value="クラウド">☁️ クラウド</option>
+          <option value="その他">📦 その他</option>
+        </select>
+      </div>
+      <div class="dialog-row">
+        <div class="dialog-label">次回更新日:</div>
+        <input class="dialog-input sunken" id="inputDate" type="date">
+      </div>
+      <div class="dialog-row">
+        <div class="dialog-label">ステータス:</div>
+        <select class="dialog-select sunken" id="inputStatus">
+          <option value="active">✅ アクティブ</option>
+          <option value="trial">🔵 トライアル</option>
+        </select>
+      </div>
+    </div>
+    <div class="dialog-buttons">
+      <button class="dialog-btn raised" onclick="addSubscription()">OK</button>
+      <button class="dialog-btn raised" onclick="closeAddDialog()">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONFIRM DELETE DIALOG ===== -->
+<div class="confirm-dialog window raised" id="confirmDialog" style="top:200px; left:220px;">
+  <div class="title-bar">
+    <div class="title-bar-text">
+      <span>⚠️</span> 確認
+    </div>
+    <div class="title-bar-controls">
+      <div class="win-btn raised" onclick="closeConfirm()">✕</div>
+    </div>
+  </div>
+  <div style="padding:16px; display:flex; align-items:flex-start;">
+    <div class="confirm-icon">🗑️</div>
+    <div class="confirm-text" id="confirmText">削除しますか？</div>
+  </div>
+  <div class="confirm-buttons">
+    <button class="dialog-btn raised" id="confirmOkBtn">はい(Y)</button>
+    <button class="dialog-btn raised" onclick="closeConfirm()">いいえ(N)</button>
+  </div>
+</div>
+
+<!-- ===== TASKBAR ===== -->
+<div class="taskbar raised">
+  <button class="start-btn raised">🪟 スタート</button>
+  <div class="taskbar-sep"></div>
+  <div class="taskbar-window raised" style="border-top:2px solid var(--win-darker); border-left:2px solid var(--win-darker); border-right:2px solid var(--win-white); border-bottom:2px solid var(--win-white);">
+    💾 SubTracker v1.0
+  </div>
+  <div class="taskbar-clock sunken" id="clock">--:--</div>
+</div>
+
+<script>
+let subscriptions = [
+  { id: 1, name: 'Netflix', amount: 1490, category: '動画', date: '2026-03-20', status: 'active' },
+  { id: 2, name: 'Spotify', amount: 980, category: '音楽', date: '2026-03-15', status: 'active' },
+  { id: 3, name: 'Adobe CC', amount: 6480, category: '仕事', date: '2026-04-01', status: 'active' },
+  { id: 4, name: 'ChatGPT Plus', amount: 3000, category: '仕事', date: '2026-03-11', status: 'active' },
+  { id: 5, name: 'Nintendo Online', amount: 306, category: 'ゲーム', date: '2026-05-10', status: 'active' },
+  { id: 6, name: 'iCloud+', amount: 130, category: 'クラウド', date: '2026-03-18', status: 'trial' },
+];
+let nextId = 7;
+let selectedId = null;
+let sortKey = 'name';
+let confirmCallback = null;
+
+const CATEGORY_ICONS = {
+  '動画':'🎬','音楽':'🎵','ゲーム':'🎮','仕事':'💼',
+  'ニュース':'📰','クラウド':'☁️','その他':'📦'
+};
+
+function getDaysUntil(dateStr) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(dateStr);
+  return Math.ceil((d - today) / 86400000);
+}
+
+function getStatus(sub) {
+  if (sub.status === 'trial') return 'trial';
+  const days = getDaysUntil(sub.date);
+  if (days <= 7) return 'soon';
+  return 'active';
+}
+
+function formatDate(str) {
+  const [y,m,d] = str.split('-');
+  return `${m}/${d}`;
+}
+
+function renderList() {
+  const list = document.getElementById('subList');
+  if (!subscriptions.length) {
+    list.innerHTML = `<div style="padding:20px; text-align:center; color:var(--win-darker); font-size:11px;">
+      📂 サブスクリプションがありません<br>
+      <span style="font-size:10px;">「追加」ボタンを押して登録してください</span>
+    </div>`;
+    return;
+  }
+
+  const sorted = [...subscriptions].sort((a,b) => {
+    if (sortKey === 'amount') return b.amount - a.amount;
+    if (sortKey === 'date') return a.date.localeCompare(b.date);
+    if (sortKey === 'category') return a.category.localeCompare(b.category);
+    return a.name.localeCompare(b.name);
+  });
+
+  list.innerHTML = sorted.map(sub => {
+    const st = getStatus(sub);
+    const days = getDaysUntil(sub.date);
+    const daysText = days < 0 ? '期限切れ' : days === 0 ? '今日！' : `${days}日後`;
+    const badgeClass = st === 'active' ? 'status-active' : st === 'trial' ? 'status-trial' : 'status-soon';
+    const badgeText = st === 'active' ? '●' : st === 'trial' ? 'TRIAL' : `⚠️${daysText}`;
+    const isSelected = sub.id === selectedId;
+    return `<div class="list-row ${isSelected?'selected':''}" onclick="selectRow(${sub.id})" ondblclick="selectRow(${sub.id})">
+      <div class="list-col list-icon">${CATEGORY_ICONS[sub.category]||'📦'}</div>
+      <div class="list-col">${sub.name}</div>
+      <div class="list-col" style="text-align:right;">¥${sub.amount.toLocaleString()}</div>
+      <div class="list-col">${sub.category}</div>
+      <div class="list-col" style="text-align:center;">${formatDate(sub.date)}<span style="font-size:9px;color:${isSelected?'#fff':'#808080'}"> (${daysText})</span></div>
+      <div class="list-col"><span class="status-badge ${badgeClass}">${badgeText}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderStats() {
+  const monthly = subscriptions.reduce((s,x) => s+x.amount, 0);
+  const soon = subscriptions.filter(s => {
+    const st = getStatus(s);
+    return st === 'soon';
+  }).length;
+  document.getElementById('monthlyTotal').textContent = monthly.toLocaleString();
+  document.getElementById('yearlyTotal').textContent = (monthly*12).toLocaleString();
+  document.getElementById('subCount').textContent = subscriptions.length;
+  document.getElementById('soonCount').textContent = soon;
+  if (soon > 0) document.getElementById('soonCount').classList.add('blink');
+  else document.getElementById('soonCount').classList.remove('blink');
+}
+
+function renderChart() {
+  const cats = {};
+  subscriptions.forEach(s => { cats[s.category] = (cats[s.category]||0) + s.amount; });
+  const entries = Object.entries(cats).sort((a,b) => b[1]-a[1]);
+  const max = Math.max(...entries.map(e=>e[1]), 1);
+  const chart = document.getElementById('barChart');
+  chart.innerHTML = entries.map(([cat, amt]) => {
+    const h = Math.max(4, Math.round((amt/max)*80));
+    return `<div class="bar-group">
+      <div class="bar-value">¥${(amt/1000).toFixed(1)}k</div>
+      <div class="bar" style="height:${h}px;"></div>
+      <div class="bar-label">${CATEGORY_ICONS[cat]||'📦'}<br>${cat}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('chartLegend').innerHTML = 
+    `合計 ¥${subscriptions.reduce((s,x)=>s+x.amount,0).toLocaleString()} / 月`;
+}
+
+function selectRow(id) {
+  selectedId = (selectedId === id) ? null : id;
+  const sub = subscriptions.find(s => s.id === id);
+  document.getElementById('deleteBtn').disabled = !selectedId;
+  document.getElementById('statusSel').textContent = selectedId ? `「${sub.name}」を選択中` : '0件選択';
+  renderList();
+}
+
+function sortBy(key) {
+  sortKey = key;
+  renderList();
+  setStatus(`${key}順に並び替えました`);
+}
+
+function openAddDialog() {
+  document.getElementById('addDialogOverlay').style.display = 'block';
+  document.getElementById('inputName').value = '';
+  document.getElementById('inputAmount').value = '';
+  const today = new Date();
+  today.setMonth(today.getMonth()+1);
+  document.getElementById('inputDate').value = today.toISOString().split('T')[0];
+  document.getElementById('inputName').focus();
+}
+
+function closeAddDialog() {
+  document.getElementById('addDialogOverlay').style.display = 'none';
+}
+
+function addSubscription() {
+  const name = document.getElementById('inputName').value.trim();
+  const amount = parseInt(document.getElementById('inputAmount').value) || 0;
+  const category = document.getElementById('inputCategory').value;
+  const date = document.getElementById('inputDate').value;
+  const status = document.getElementById('inputStatus').value;
+  if (!name) { alert('サービス名を入力してください'); return; }
+  if (!date) { alert('更新日を入力してください'); return; }
+  subscriptions.push({ id: nextId++, name, amount, category, date, status });
+  closeAddDialog();
+  renderAll();
+  setStatus(`「${name}」を追加しました`);
+}
+
+function deleteSelected() {
+  if (!selectedId) return;
+  const sub = subscriptions.find(s => s.id === selectedId);
+  showConfirm(`「${sub.name}」を削除しますか？\nこの操作は元に戻せません。`, () => {
+    subscriptions = subscriptions.filter(s => s.id !== selectedId);
+    selectedId = null;
+    document.getElementById('deleteBtn').disabled = true;
+    document.getElementById('statusSel').textContent = '0件選択';
+    renderAll();
+    setStatus('削除しました');
+  });
+}
+
+function showConfirm(msg, cb) {
+  confirmCallback = cb;
+  document.getElementById('confirmText').textContent = msg;
+  document.getElementById('confirmDialog').style.display = 'block';
+  document.getElementById('confirmOkBtn').onclick = () => { closeConfirm(); if(confirmCallback) confirmCallback(); };
+}
+
+function closeConfirm() {
+  document.getElementById('confirmDialog').style.display = 'none';
+}
+
+function showConfirmExit() {
+  showConfirm('SubTracker を終了しますか？', () => {
+    document.body.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#008080;color:white;font-family:'MS Sans Serif',Tahoma;font-size:20px;">
+      Windows を終了しています...<br><br>
+      <span style="font-size:13px;">電源を切っても安全です</span>
+    </div>`;
+  });
+}
+
+function toggleChart() {
+  const cw = document.getElementById('chartWindow');
+  cw.style.display = cw.style.display === 'none' ? 'block' : 'none';
+  renderChart();
+}
+
+function setStatus(msg) {
+  document.getElementById('statusMsg').textContent = msg;
+  setTimeout(() => document.getElementById('statusMsg').textContent = '準備完了', 3000);
+}
+
+function renderAll() {
+  renderList();
+  renderStats();
+  renderChart();
+}
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = 
+    `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Drag windows
+function makeDraggable(winId, barId) {
+  const win = document.getElementById(winId);
+  const bar = document.getElementById(barId);
+  let dx, dy, dragging = false;
+  bar.addEventListener('mousedown', e => {
+    dragging = true;
+    dx = e.clientX - win.offsetLeft;
+    dy = e.clientY - win.offsetTop;
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    win.style.left = (e.clientX - dx) + 'px';
+    win.style.top = (e.clientY - dy) + 'px';
+  });
+  document.addEventListener('mouseup', () => dragging = false);
+}
+makeDraggable('mainWindow', 'mainTitleBar');
+makeDraggable('chartWindow', 'chartTitleBar');
+
+// Enter key in dialog
+document.getElementById('inputName').addEventListener('keydown', e => { if(e.key==='Enter') addSubscription(); });
+document.getElementById('inputAmount').addEventListener('keydown', e => { if(e.key==='Enter') addSubscription(); });
+
+renderAll();
+</script>
+</body>
+</html>

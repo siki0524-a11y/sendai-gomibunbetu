@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    ====================================================================
+    【他自治体流用時に変更するもの（このファイル内）】
+      1. <title> のテキスト（自治体名）
+      2. <meta name="description"> の content（自治体名・説明文）
+      3. og:title / og:description の content（自治体名）
+      4. .header-badge のテキスト
+      5. .site-title のタイトルテキスト
+      6. .site-subtitle のサブタイトル
+      7. .notice-banner 内の自治体名と公式URL
+      8. .category-btn の data-category 値とテキスト（ごみ区分名）
+      9. .tag-btn の data-tag 値とテキスト（よく問い合わせがある品目）
+     10. footer 内の自治体名・公式URL
+    ====================================================================
+  -->
+  <meta name="description"
+    content="捨てたいものの名前を入力すると、分別区分や出し方の目安を確認できます。仙台市の家庭ごみ分別・排出方法を検索できる案内補助ツールです。">
+
+  <title>仙台市ごみ分別ナビ - 家庭ごみの分別・出し方をかんたん検索</title>
+
+  <!-- OGP -->
+  <meta property="og:title"       content="仙台市ごみ分別ナビ">
+  <meta property="og:description" content="捨てたいものの名前を入力すると、分別区分や出し方の目安をかんたんに確認できます。">
+  <meta property="og:type"        content="website">
+
+  <!-- Google Fonts（Noto Sans JP）-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!--
+    ===== 公式情報でない旨の注意バナー =====
+    住民が「公式サイトだ」と誤解しないよう最上部に常時表示します。
+    【他自治体流用時】自治体名と公式URLを差し替えてください。
+  -->
+  <div class="notice-banner" role="note">
+    <strong>⚠ 本ツールは公式情報ではありません。</strong>
+    最新・正確な情報は必ず
+    <a href="https://www.city.sendai.jp/gomi-genryo/kurashi/machi/gomi/dashikata/index.html"
+       target="_blank" rel="noopener noreferrer">
+      仙台市ごみの出し方（公式）
+    </a>
+    でご確認ください。
+  </div>
+
+  <!-- ===== ヘッダー ===== -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <!-- 【他自治体流用時】以下3行のテキストを差し替える -->
+      <div class="header-badge">仙台市 公式情報をもとにした案内補助ツール</div>
+      <h1 class="site-title">
+        <span class="site-title-icon" aria-hidden="true">♻️</span>仙台市ごみ分別ナビ
+      </h1>
+      <p class="site-subtitle">家庭ごみの分別・出し方をかんたん検索</p>
+      <p class="site-description">
+        捨てたいものの名前を入力すると、分別区分や出し方の目安を確認できます。
+        最新・正確な情報は必ず公式ページをご確認ください。
+      </p>
+    </div>
+  </header>
+
+  <!-- ===== メインコンテンツ ===== -->
+  <main class="main-container" id="main-content">
+
+    <!-- ── 検索エリア ── -->
+    <section class="search-section" aria-labelledby="search-heading">
+      <h2 class="sr-only" id="search-heading">品目名を検索</h2>
+      <div class="search-form" role="search">
+        <label for="search-input" class="sr-only">捨てたいものの名前を入力</label>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="フライパン、乾電池、段ボール、傘"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="捨てたいものの名前を入力してください"
+        >
+        <button type="button" id="search-btn" class="search-btn" aria-label="検索する">
+          検索
+        </button>
+      </div>
+    </section>
+
+    <!-- ── よく検索される品目（タグ）── -->
+    <!--
+      【他自治体流用時】data-tag とボタンのテキストを
+      その自治体でよく問い合わせがある品目に変更してください。
+    -->
+    <section class="popular-section" aria-labelledby="popular-heading">
+      <h2 class="section-label" id="popular-heading">よく検索される品目</h2>
+      <div class="popular-tags" role="list">
+        <button class="tag-btn" data-tag="フライパン"   type="button" role="listitem">フライパン</button>
+        <button class="tag-btn" data-tag="乾電池"       type="button" role="listitem">乾電池</button>
+        <button class="tag-btn" data-tag="段ボール"     type="button" role="listitem">段ボール</button>
+        <button class="tag-btn" data-tag="傘"           type="button" role="listitem">傘</button>
+        <button class="tag-btn" data-tag="布団"         type="button" role="listitem">布団</button>
+        <button class="tag-btn" data-tag="電子レンジ"   type="button" role="listitem">電子レンジ</button>
+        <button class="tag-btn" data-tag="ペットボトル" type="button" role="listitem">ペットボトル</button>
+        <button class="tag-btn" data-tag="スプレー缶"   type="button" role="listitem">スプレー缶</button>
+      </div>
+    </section>
+
+    <!-- ── カテゴリ導線 ── -->
+    <!--
+      【他自治体流用時】data-category とボタンのテキストを
+      対象自治体のごみ区分名に合わせて変更してください。
+      items.json に存在するカテゴリ名と一致させることで空カテゴリを防げます。
+    -->
+    <section class="category-section" aria-labelledby="category-heading">
+      <h2 class="section-label" id="category-heading">カテゴリから探す</h2>
+      <div class="category-grid" role="list">
+        <button class="category-btn" data-category="家庭ごみ" type="button" role="listitem">
+          <span class="cat-icon" aria-hidden="true">🗑️</span>家庭ごみ
+        </button>
+        <button class="category-btn" data-category="プラスチック資源" type="button" role="listitem">
+          <span class="cat-icon" aria-hidden="true">🧴</span>プラスチック資源
+        </button>
+        <button class="category-btn" data-category="紙類" type="button" role="listitem">
+          <span class="cat-icon" aria-hidden="true">📦</span>紙類
+        </button>
+        <button class="category-btn" data-category="缶・びん・ペットボトル・乾電池" type="button" role="listitem">
+          <span class="cat-icon" aria-hidden="true">🥫</span>缶・びん・ペットボトル・乾電池
+        </button>
+        <button class="category-btn" data-category="粗大ごみ" type="button" role="listitem">
+          <span class="cat-icon" aria-hidden="true">🛋️</span>粗大ごみ
+        </button>
+        <button class="category-btn" data-category="市で収集しないもの" type="button" role="listitem">
+          <span class="cat-icon" aria-hidden="true">🚫</span>市で収集しないもの
+        </button>
+      </div>
+    </section>
+
+    <!-- ── 検索結果エリア ── -->
+    <!--
+      JavaScriptが動的にコンテンツを挿入します。
+      初期表示: 使い方ガイド（renderIntroGuide）
+      ロード中: ローディング表示
+      検索後  : 結果カード または 結果なし表示
+    -->
+    <section
+      class="results-section"
+      id="results-area"
+      aria-label="検索結果"
+      aria-live="polite"
+    >
+      <!-- JS により動的挿入 -->
+    </section>
+
+  </main>
+
+  <!-- ===== フッター ===== -->
+  <!--
+    【他自治体流用時】自治体名・公式URLを差し替えてください。
+  -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <ul class="footer-notes" aria-label="注意事項">
+        <li>
+          本ツールは仙台市の公開情報をもとに作成した案内補助ツールです。
+          <strong>公式情報ではありません。</strong>
+        </li>
+        <li>
+          最新・正確な情報は
+          <a href="https://www.city.sendai.jp/gomi-genryo/kurashi/machi/gomi/dashikata/index.html"
+             target="_blank" rel="noopener noreferrer">
+            仙台市ごみの出し方（公式）
+          </a>
+          をご確認ください。
+        </li>
+        <li>制度や収集区分は変更される場合があります。最終確認日以降の変更は反映されていない場合があります。</li>
+      </ul>
+      <p class="footer-copyright">仙台市ごみ分別ナビ（案内補助ツール）</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
